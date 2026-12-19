@@ -14,6 +14,7 @@ DIRECTORIES = ("lessons", "learning-records")
 TEMPLATES = {
     "MISSION.md": "# Mission\n\nTopic: {topic}\n\nGoal, constraints, and next practice step go here.\n",
     "RESOURCES.md": "# Resources\n\nRecord trusted sources and useful references here.\n",
+    "NOTES.md": "# Notes (teacher scratchpad)\n\n- Preferences and working notes\n- Misconception watch-list\n- Graduation target (optional)\n",
 }
 HOSTED_ENV = ("CI", "GITHUB_ACTIONS", "CODESPACES", "CODEX_CLOUD", "CODEX_REMOTE")
 MANAGED_ENV = ("CODEX_ENVIRONMENT_ID", "CODEX_EXEC_SERVER_REMOTE_BASE_URL")
