@@ -64,6 +64,32 @@ class TeachWorkspaceTests(unittest.TestCase):
         self.assertEqual((previous / "MISSION.md").read_text(), "original")
         self.assertFalse((previous / ".teach").exists())
 
+    def test_create_includes_notes_scaffold(self):
+        result = self.workspace()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = Path(json.loads(result.stdout)["workspace"])
+        notes = path / "NOTES.md"
+        self.assertTrue(notes.is_file())
+        self.assertIn("# Notes", notes.read_text(encoding="utf-8"))
+
+    def test_resumes_existing_workspace_with_only_notes(self):
+        previous = self.root / "notes-only"
+        previous.mkdir()
+        (previous / "NOTES.md").write_text("original notes", encoding="utf-8")
+        result = self.workspace("--existing", previous)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(Path(json.loads(result.stdout)["workspace"]), previous)
+        self.assertEqual((previous / "NOTES.md").read_text(encoding="utf-8"), "original notes")
+        self.assertFalse((previous / ".teach").exists())
+
+    def test_refuses_mixed_flat_notes_and_nested_state(self):
+        previous = self.root / "mixed-notes"
+        (previous / ".teach").mkdir(parents=True)
+        (previous / "NOTES.md").write_text("flat notes", encoding="utf-8")
+        result = self.workspace("--existing", previous)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("both flat and .teach state", result.stderr)
+
     def test_refuses_git_marker_as_file(self):
         nested = self.root / "linked-worktree"
         nested.mkdir()
